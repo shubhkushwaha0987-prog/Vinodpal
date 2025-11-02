@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vinod Pal - Payment</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #f5f5f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden; /* Page ko scroll hone se rokne ke liye */
+        }
+        
+        /* Dono pages ke liye common container style */
+        .container {
+            background: #ffffff;
+            border-radius: 20px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+            padding: 32px;
+            width: 90%;
+            max-width: 450px;
+            text-align: center;
+            box-sizing: border-box;
+        }
+
+        /* --- Page 1: Amount Page Styles --- */
+        #amount-page .header {
+            margin-bottom: 24px;
+        }
+        #amount-page .avatar {
+            font-size: 32px;
+            background-color: #1a73e8;
+            color: white;
+            border-radius: 50%;
+            width: 64px;
+            height: 64px;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+        #amount-page h1 {
+            font-size: 26px;
+            font-weight: 700;
+            color: #202124;
+            margin: 0;
+        }
+        #amount-page p {
+            font-size: 16px;
+            color: #5f6368;
+            margin-top: 4px;
+        }
+        #amount-page .input-group {
+            position: relative;
+            margin-top: 24px;
+        }
+        #amount-page .currency-symbol {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 36px;
+            font-weight: 500;
+            color: #5f6368;
+        }
+        #amount-page input[type="number"] {
+            width: 100%;
+            padding: 20px 20px 20px 60px; /* '₹' ke liye left padding */
+            border: 2px solid #dadce0;
+            border-radius: 12px;
+            font-size: 36px;
+            font-weight: 700;
+            color: #202124;
+            box-sizing: border-box;
+            text-align: left;
+        }
+        #amount-page input[type="number"]:focus {
+            border-color: #1a73e8;
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(26,115,232,0.2);
+        }
+        #amount-page button {
+            background-color: #1a73e8;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 16px;
+            font-size: 18px;
+            font-weight: 500;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 24px;
+            transition: background-color 0.3s;
+        }
+        #amount-page button:hover {
+            background-color: #185abc;
+        }
+        #error-msg {
+            color: #d93025; /* Google Red */
+            margin-top: 15px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        /* --- Page 2: QR Page Styles --- */
+        #qr-page h2 {
+            font-size: 16px;
+            font-weight: 400;
+            color: #5f6368;
+            margin-top: 0;
+            margin-bottom: 4px;
+        }
+        #qr-page h1 {
+            font-size: 24px;
+            font-weight: 700;
+            color: #202124;
+            margin-top: 0;
+            margin-bottom: 12px;
+        }
+        #qr-page #displayAmount {
+            font-size: 40px;
+            font-weight: 700;
+            color: #1a73e8;
+            margin-bottom: 24px;
+        }
+        #qr-page #qrcode {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 24px;
+            padding: 16px;
+            background: #fff;
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+        }
+        #qr-page .footer-text {
+            font-size: 14px;
+            color: #5f6368;
+            margin-bottom: 24px;
+        }
+        #qr-page .back-btn {
+            background-color: #e8f0fe;
+            color: #1a73e8;
+            border: none;
+            border-radius: 12px;
+            padding: 14px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            width: 100%;
+            text-decoration: none;
+            display: block;
+            box-sizing: border-box;
+            transition: background-color 0.3s;
+        }
+        #qr-page .back-btn:hover {
+            background-color: #d2e3fc;
+        }
+        
+        /* Input ke arrows hatane ke liye (common) */
+        input::-webkit-outer-spin-button,
+        input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container" id="amount-page">
+        <div class="header">
+            <div class="avatar">V</div>
+            <h1>Vinod Pal</h1>
+            <p>vinodk68364@okicici</p>
+        </div>
+
+        <div class="input-group">
+            <span class="currency-symbol">₹</span>
+            <input type="number" id="amount" placeholder="0" min="1" step="0.01">
+        </div>
+        <div id="error-msg"></div>
+        
+        <button id="generateBtn">Generate QR Code</button>
+    </div>
+
+    <div class="container" id="qr-page" style="display: none;">
+        <h2>Paying to</h2>
+        <h1>Vinod Pal</h1>
+
+        <div id="displayAmount"></div>
+        <div id="qrcode-container">
+            <div id="qrcode"></div> </div>
+        
+        <p class="footer-text">Scan with any UPI app</p>
+
+        <button id="backBtn" class="back-btn">Pay Different Amount</button>
+    </div>
+
+    <script>
+        // --- JavaScript Logic ---
+        
+        // Dono pages ke elements ko select karna
+        var amountPage = document.getElementById('amount-page');
+        var qrPage = document.getElementById('qr-page');
+        
+        // Buttons aur Inputs
+        var generateBtn = document.getElementById('generateBtn');
+        var backBtn = document.getElementById('backBtn');
+        var amountInput = document.getElementById('amount');
+        var errorMsg = document.getElementById('error-msg');
+        
+        // QR Code dikhane wale elements
+        var qrDiv = document.getElementById('qrcode');
+        var displayAmount = document.getElementById('displayAmount');
+
+        // UPI Details
+        var upiID = "vinodk68364@okicici";
+        var payeeName = "Vinod Pal";
+        
+        // Variable jisme QR code object rakha jayega (taki use clear kar sakein)
+        var qrcode = null;
+
+        // "Generate" button dabane par
+        generateBtn.addEventListener('click', function() {
+            var amount = amountInput.value;
+            
+            // Check karein ki amount sahi hai
+            if (amount && parseFloat(amount) > 0) {
+                // Error message saaf karein
+                errorMsg.innerHTML = "";
+                
+                // 1. Amount ko format karke QR page par dikhayein
+                var formattedAmount = '₹ ' + parseFloat(amount).toFixed(2);
+                displayAmount.innerText = formattedAmount;
+                
+                // 2. UPI string banayein
+                var upiString = "upi://pay?pa=" + upiID + "&pn=" + payeeName + "&am=" + amount + "&cu=INR";
+                
+                // 3. Purana QR code (agar hai to) saaf karein
+                if (qrcode) {
+                    qrcode.clear(); // Purane ko hatayein
+                    qrDiv.innerHTML = ""; // Div ko khali karein
+                }
+                
+                // 4. Naya QR code banayein
+                qrcode = new QRCode(qrDiv, {
+                    text: upiString,
+                    width: 256,
+                    height: 256,
+                    colorDark : "#000000",
+                    colorLight : "#ffffff",
+                    correctLevel : QRCode.CorrectLevel.H
+                });
+                
+                // 5. Page badlein (Amount page chhipayein, QR page dikhayein)
+                amountPage.style.display = 'none';
+                qrPage.style.display = 'block';
+
+            } else {
+                // Agar amount galat hai
+                errorMsg.innerHTML = "Please sahi amount (₹1 se zyada) daalein.";
+            }
+        });
+
+        // "Back" button dabane par
+        backBtn.addEventListener('click', function() {
+            // Page badlein (QR page chhipayein, Amount page dikhayein)
+            qrPage.style.display = 'none';
+            amountPage.style.display = 'block';
+            
+            // Input field ko khali kar dein
+            amountInput.value = "";
+            errorMsg.innerHTML = "";
+        });
+    </script>
+
+</body>
+</html>
+<!DOCTYPE html>
+
+<html>
+<head>
+  <meta http-equiv="CONTENT-TYPE" content="text/html; charset=UTF-8">
+  <title>Hello, World!</title>
+</head>
+<body>
+  <h1>
+    Hello, World!
+  </h1>
+</body>
+</html>
